@@ -1,11 +1,10 @@
-# Default event length in minutes
+# All text uses MiniMessage: https://docs.advntr.dev/minimessage/format.html
+# Gradients: <gradient:#FF8C00:#FFD700>text</gradient>   Hex: <#55FFFF>text</#55FFFF>
+
 duration-minutes: 30
+multiplier: 2            # applied AFTER Fortune, so they stack
 
-# Drop multiplier applied AFTER Fortune (2 = double)
-multiplier: 2
-
-# If true, only these materials get multiplied. If false, everything you mine does.
-restrict-to-list: false
+restrict-to-list: false  # true = only the materials below get multiplied
 materials:
   - COAL_ORE
   - DEEPSLATE_COAL_ORE
@@ -27,14 +26,37 @@ materials:
   - NETHER_QUARTZ_ORE
   - ANCIENT_DEBRIS
 
+effects:
+  particles: true        # sparkle where bonus drops spawn
+  actionbar: true        # shows "+N bonus items" when mining
+  sounds: true
+  top-miners-count: 3    # leaderboard shown when the event ends (0 = off)
+
 bossbar:
-  title: "&6&l⛏ MINING EVENT &e- &f%multiplier%x Drops &7| &a%time% left"
-  color: YELLOW      # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
-  style: SOLID       # SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12, SEGMENTED_20
+  # %timecolor% turns green -> yellow -> red as time runs out
+  title: "<gradient:#FF8C00:#FFE066><bold>⛏ MINING EVENT</bold></gradient> <dark_gray>»</dark_gray> <gradient:#FFFFFF:#AAAAAA>%multiplier%x Drops</gradient> <dark_gray>|</dark_gray> <%timecolor%>⌛ %time%</%timecolor%>"
+  color: YELLOW          # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+  overlay: NOTCHED_20    # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
+  red-when-low: true     # bar turns red in the final minute
 
 messages:
-  started: "&6&l⛏ MINING EVENT STARTED! &eAll drops are &f%multiplier%x &efor &f%duration% &eminutes!"
-  ended: "&6&l⛏ MINING EVENT ENDED! &eThanks for playing!"
-  already-running: "&cA mining event is already running."
-  not-running: "&cNo mining event is running."
-  no-permission: "&cYou don't have permission."
+  started-chat: |-
+    <dark_gray><strikethrough>                                                </strikethrough></dark_gray>
+    <gradient:#FF8C00:#FFE066><bold>⛏ MINING EVENT STARTED!</bold></gradient>
+    <gray>Everything you mine drops <yellow><bold>%multiplier%x</bold></yellow> <gray>(stacks with Fortune!)
+    <gray>Duration: <white>%duration% minutes
+    <dark_gray><strikethrough>                                                </strikethrough></dark_gray>
+  started-title: "<gradient:#FF8C00:#FFE066><bold>MINING EVENT</bold></gradient>"
+  started-subtitle: "<yellow>%multiplier%x drops for %duration% minutes!"
+  warning: "<gold><bold>⛏</bold> <yellow>Mining event ends in <white>%time%<yellow>!"
+  ended-chat: |-
+    <dark_gray><strikethrough>                                                </strikethrough></dark_gray>
+    <gradient:#FF8C00:#FFE066><bold>⛏ MINING EVENT ENDED!</bold></gradient>
+    <gray>Thanks for mining, see you next time!
+  top-header: "<yellow><bold>Top Miners <gray>(bonus items)"
+  top-line: " <gold>#%rank% <white>%player% <dark_gray>- <yellow>%amount%"
+  closing-line: "<dark_gray><strikethrough>                                                </strikethrough></dark_gray>"
+  actionbar: "<gradient:#FF8C00:#FFE066>⛏ Mining Event</gradient> <dark_gray>»</dark_gray> <green>+%amount% bonus items"
+  already-running: "<red>A mining event is already running."
+  not-running: "<red>No mining event is running."
+  no-permission: "<red>You don't have permission."
