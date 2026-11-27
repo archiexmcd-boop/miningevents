@@ -1,0 +1,40 @@
+# Default event length in minutes
+duration-minutes: 30
+
+# Drop multiplier applied AFTER Fortune (2 = double)
+multiplier: 2
+
+# If true, only these materials get multiplied. If false, everything you mine does.
+restrict-to-list: false
+materials:
+  - COAL_ORE
+  - DEEPSLATE_COAL_ORE
+  - IRON_ORE
+  - DEEPSLATE_IRON_ORE
+  - COPPER_ORE
+  - DEEPSLATE_COPPER_ORE
+  - GOLD_ORE
+  - DEEPSLATE_GOLD_ORE
+  - REDSTONE_ORE
+  - DEEPSLATE_REDSTONE_ORE
+  - LAPIS_ORE
+  - DEEPSLATE_LAPIS_ORE
+  - DIAMOND_ORE
+  - DEEPSLATE_DIAMOND_ORE
+  - EMERALD_ORE
+  - DEEPSLATE_EMERALD_ORE
+  - NETHER_GOLD_ORE
+  - NETHER_QUARTZ_ORE
+  - ANCIENT_DEBRIS
+
+bossbar:
+  title: "&6&l⛏ MINING EVENT &e- &f%multiplier%x Drops &7| &a%time% left"
+  color: YELLOW      # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+  style: SOLID       # SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12, SEGMENTED_20
+
+messages:
+  started: "&6&l⛏ MINING EVENT STARTED! &eAll drops are &f%multiplier%x &efor &f%duration% &eminutes!"
+  ended: "&6&l⛏ MINING EVENT ENDED! &eThanks for playing!"
+  already-running: "&cA mining event is already running."
+  not-running: "&cNo mining event is running."
+  no-permission: "&cYou don't have permission."

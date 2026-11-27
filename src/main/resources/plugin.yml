@@ -1,0 +1,14 @@
+name: MiningEvent
+version: '${project.version}'
+main: me.miningevent.MiningEventPlugin
+api-version: '1.21'
+description: Timed mining event that multiplies block drops (stacks with Fortune).
+commands:
+  miningevent:
+    description: Control the mining event
+    usage: /miningevent <start [minutes]|stop|status|reload>
+    aliases: [mevent]
+permissions:
+  miningevent.admin:
+    description: Start/stop the mining event
+    default: op
