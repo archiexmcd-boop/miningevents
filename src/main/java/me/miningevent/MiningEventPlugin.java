@@ -10,6 +10,11 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.Tag;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Container;
+import org.bukkit.block.DecoratedPot;
+import org.bukkit.block.Jukebox;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Item;
@@ -20,7 +25,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BlockStateMeta;
+import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -161,12 +169,16 @@ public class MiningEventPlugin extends JavaPlugin implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDrop(BlockDropItemEvent e) {
         if (!active || multiplier <= 1) return;
-        if (restrict && !materials.contains(e.getBlockState().getType())) return;
+
+        BlockState state = e.getBlockState();
+        if (isStorageBlock(state)) return; // never multiply chests, shulkers, barrels, etc.
+        if (restrict && !materials.contains(state.getType())) return;
 
         List<ItemStack> extra = new ArrayList<>();
         int count = 0;
         for (Item item : e.getItems()) {
             ItemStack base = item.getItemStack();
+            if (isUnsafeItem(base)) continue; // never duplicate items that hold other items
             for (int i = 1; i < multiplier; i++) {
                 extra.add(base.clone());
                 count += base.getAmount();
@@ -186,6 +198,24 @@ public class MiningEventPlugin extends JavaPlugin implements Listener {
         if (getConfig().getBoolean("effects.actionbar", true)) {
             p.sendActionBar(mm(msg("actionbar"), "%amount%", String.valueOf(count)));
         }
+    }
+
+    // Blocks whose contents spill out when broken (would be duplicated)
+    private boolean isStorageBlock(BlockState state) {
+        return state instanceof InventoryHolder
+                || state instanceof Container
+                || state instanceof Jukebox
+                || state instanceof DecoratedPot;
+    }
+
+    // Items that carry other items inside them
+    private boolean isUnsafeItem(ItemStack stack) {
+        if (Tag.SHULKER_BOXES.isTagged(stack.getType())) return true;
+        var meta = stack.getItemMeta();
+        if (meta instanceof BundleMeta) return true;
+        if (meta instanceof BlockStateMeta bsm && bsm.hasBlockState()
+                && bsm.getBlockState() instanceof Container) return true;
+        return false;
     }
 
     @EventHandler
