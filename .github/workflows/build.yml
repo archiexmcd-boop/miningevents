@@ -10,13 +10,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Build
-        run: mvn -B clean package
+
+      - name: Build (with retries)
+        run: |
+          for i in 1 2 3 4 5; do
+            mvn -B clean package && exit 0
+            echo "Build failed, retrying in 30s (attempt $i/5)..."
+            sleep 30
+          done
+          exit 1
+
       - uses: actions/upload-artifact@v4
         with:
           name: MiningEvent
